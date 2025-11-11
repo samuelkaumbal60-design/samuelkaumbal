@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Header Section</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Configure Tailwind for the "Inter" font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom class for the slide section background, defined here to simulate background image */
+        .slide-bg {
+            /* Placeholder for background image. Use: background-image: url('your-image-filename.jpg'); */
+            /* Using a dark blue color for visual contrast until the image is provided */
+            background-color: #1e3a8a; 
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Keyframes for smooth background color animation */
+        @keyframes fadeBackground {
+            0% { background-color: #2563eb; } /* Blue-600 */
+            25% { background-color: #1d4ed8; } /* Blue-700 */
+            50% { background-color: #1e40af; } /* Blue-800 */
+            75% { background-color: #1e3a8a; } /* Blue-900 */
+            100% { background-color: #2563eb; } /* Back to Blue-600 */
+        }
+
+        .animated-bg-primary {
+            animation: fadeBackground 15s ease-in-out infinite alternate;
+        }
+
+        /* Custom style to hide the scrollbar for the course slider */
+        #courseSlider::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        #courseSlider {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+    <!-- Main Header Container (width 100%) -->
+    <header class="w-full shadow-md">
+
+        <!-- Row 1: Top Contact Bar -->
+        <div id="row1" class="bg-gray-100 py-2">
+            <!-- Child container (width 80%, centered, responsive) -->
+            <div class="row1 mx-auto w-full md:w-4/5 flex justify-end px-4 sm:px-6 lg:px-8">
+                <nav class="flex flex-col md:flex-row space-y-1 md:space-y-0 md:space-x-6 text-sm text-gray-700">
+                    <!-- IT Help Desk -->
+                    <a href="#" class="flex items-center space-x-2 hover:text-blue-600 transition duration-150">
+                        <i class="fas fa-headset text-blue-600"></i>
+                        <span class="font-medium">IT Help Desk</span>
+                    </a>
+                    <!-- Email -->
+                    <a href="mailto:enquires@iti.ac.pg" class="flex items-center space-x-2 hover:text-blue-600 transition duration-150">
+                        <i class="fas fa-envelope text-blue-600"></i>
+                        <span>enquires@iti.ac.pg</span>
+                    </a>
+                    <!-- Phone Numbers -->
+                    <a href="tel:+6753202800" class="flex items-center space-x-2 hover:text-blue-600 transition duration-150">
+                        <i class="fas fa-phone text-blue-600"></i>
+                        <span>320 2800 | 7050 6997</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <!-- End of Row 1 -->
+
+        <!-- Row 2: Logo and Secondary Navigation -->
+        <div id="row2" class="bg-white py-4 shadow-sm">
+            <!-- Child container (width 80%, centered, responsive) -->
+            <div class="row2 mx-auto w-full md:w-4/5 flex flex-col md:flex-row justify-between items-center px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-0">
+
+                <!-- left_container: Logo -->
+                <div class="left_container">
+                    <a href="/" class="flex items-center">
+                        <!-- Placeholder for ITI Logo -->
+                        <img src="https://placehold.co/150x50/3b82f6/ffffff?text=ITI+Logo" alt="ITI Institute Logo" class="h-10 w-auto rounded-md border border-gray-200" />
+                    </a>
+                </div>
+
+                <!-- right_container: Menu Links and Button -->
+                <div class="right_container">
+                    <nav class="flex flex-wrap justify-center md:justify-end items-center space-x-4 md:space-x-6 text-gray-800">
+
+                        <!-- Menu Links -->
+                        <a href="#" class="text-sm font-medium hover:text-blue-600 transition duration-150 py-1">ITI Magazine</a>
+                        <a href="#" class="text-sm font-medium hover:text-blue-600 transition duration-150 py-1">Distance Learning</a>
+                        <a href="#" class="text-sm font-medium hover:text-blue-600 transition duration-150 py-1">Workshop</a>
+                        <a href="#" class="text-sm font-medium hover:text-blue-600 transition duration-150 py-1">Career</a>
+
+                        <!-- Admission 2026 Button -->
+                        <button class="flex items-center space-x-2 bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-lg hover:bg-blue-700 transition duration-300 transform hover:scale-105 active:scale-95 whitespace-nowrap mt-2 md:mt-0">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Admission 2026</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <!-- End of Row 2 -->
+
+        <!-- Row 3: Main Navigation Menu -->
+        <!-- Hidden on small screens (md:block) and uses horizontal scrolling (overflow-x-auto) -->
+        <div id="row3" class="bg-blue-800 text-white py-2 shadow-xl hidden md:block">
+            <!-- Child container (width 80%, centered, responsive) -->
+            <div id="Menubar" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-6 lg:space-x-8 xl:space-x-10 overflow-x-auto whitespace-nowrap">
+
+                    <!-- Home (with icon) -->
+                    <a href="#" class="flex items-center space-x-1 font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">
+                        <i class="fas fa-home text-white"></i>
+                        <span>Home</span>
+                    </a>
+                    
+                    <!-- Other Links (using same hover style) -->
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">About Us</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">ITI Campuses</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">ITI Courses</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">DMI Courses</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg whitespace-nowrap">ITI 2025 Selection List</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">ITI Scholarships</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">Apply Online</a>
+                    <a href="#" class="font-semibold text-sm py-2 px-2 transition duration-200 border-b-2 border-transparent hover:border-white hover:bg-blue-700 rounded-t-lg">Download Forms</a>
+                </nav>
+            </div>
+        </div>
+        <!-- End of Row 3 -->
+    </header>
+
+    <!-- Slide Section (Main container: 100% width, 400px height, content centered) -->
+    <div id="slide-section" class="slide-bg w-full h-[400px] relative flex items-center justify-center">
+        <!-- Optional: Dark overlay for better text readability over image -->
+        <div class="absolute inset-0 bg-black/30"></div>
+
+        <!-- Child Container with content (Centered) -->
+        <div class="relative z-10 text-center px-4 max-w-4xl">
+            <!-- Row 1: Title -->
+            <h1 class="text-[30px] font-extrabold text-white uppercase tracking-wider mb-3 leading-tight">
+                INTERNATIONAL TRAINING INSTITUTE
+            </h1>
+            
+            <!-- Row 2: Subtitle -->
+            <p class="text-xl sm:text-2xl text-white font-light mb-8">
+                Investing in Quality and Affordable Education for your Future
+            </p>
+            
+            <!-- Row 3: Button -->
+            <a href="applyonline.html" class="inline-flex items-center space-x-2 bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-xl hover:bg-blue-700 transition duration-300 transform hover:scale-105 active:scale-95">
+                <i class="fas fa-graduation-cap"></i>
+                <span>APPLY NOW</span>
+            </a>
+        </div>
+    </div>
+    <!-- End of Slide Section -->
+
+    <!-- Content below header -->
+    <main class="w-full">
+        
+        <!-- Chairman's Message Section (Full Width Container) -->
+        <section class="py-12 bg-white">
+            <!-- chairmanMessage container (width 80%, centered, responsive padding) -->
+            <div id="chairmanMessage" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                
+                <!-- Flex container for image and text, aligning items vertically -->
+                <div class="flex flex-col md:flex-row items-center md:items-start space-y-8 md:space-x-12 md:space-y-0">
+                    
+                    <!-- Left container: Image -->
+                    <div class="left_container flex-shrink-0">
+                        <!-- Placeholder for Chairman's Image -->
+                        <img 
+                            src="https://placehold.co/200x200/5b21b6/ffffff?text=Chairman" 
+                            alt="Chairman's Photo" 
+                            class="w-[200px] h-[200px] rounded-xl object-cover shadow-lg border-4 border-gray-100" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/200x200/5b21b6/ffffff?text=Chairman';"
+                        />
+                    </div>
+                    
+                    <!-- Right container: Message Text -->
+                    <div class="right_container max-w-2xl">
+                        <!-- Title (font size 20px, bold) -->
+                        <h2 class="text-xl font-bold uppercase text-gray-800 tracking-wide">
+                            CHAIRMAN & CO-FOUNDER MESSAGE
+                        </h2>
+                        
+                        <!-- Horizontal Line (width: 30px, height: 5px, primary color) -->
+                        <div class="w-[30px] h-1.5 bg-blue-600 rounded-full my-3"></div>
+                        
+                        <!-- Sample Paragraph 1 -->
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            Since our inception, the International Training Institute (ITI) has been dedicated to a singular vision: empowering the youth of our nation through high-quality, accessible education. We believe that every individual deserves the opportunity to build a successful future, and ITI provides the foundational knowledge and practical skills required to thrive in a rapidly evolving global market.
+                        </p>
+
+                        <!-- Sample Paragraph 2 -->
+                        <p class="text-gray-600 mb-6 leading-relaxed">
+                            We are committed to maintaining an environment of continuous improvement, ensuring our curriculum remains relevant and our facilities are state-of-the-art. We look forward to welcoming the next generation of leaders and innovators who will shape the future of business and technology. Your journey to success begins here.
+                        </p>
+                        
+                        <!-- Read More Link -->
+                        <a href="#" class="inline-flex items-center space-x-2 text-blue-600 font-semibold hover:text-blue-800 transition duration-150">
+                            <span>Read More</span>
+                            <i class="fas fa-arrow-right text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        
+        <!-- Mission and Vision Section (Full Width Container, White Background) -->
+        <section class="py-12 bg-white">
+            <!-- Child container (width 80%, centered, responsive padding) -->
+            <div id="mission" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                
+                <!-- Flex container for Mission and Vision layouts -->
+                <div class="flex flex-col md:flex-row gap-6">
+                    
+                    <!-- Left Layout: Mission (50% width on md and larger) -->
+                    <div class="md:w-1/2 min-h-[150px] bg-blue-800 p-6 rounded-xl shadow-lg text-white flex flex-col justify-center">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <i class="fas fa-bullseye text-2xl"></i>
+                            <h3 class="text-xl font-bold uppercase">Mission</h3>
+                        </div>
+                        <p class="text-sm font-light leading-snug">
+                            To deliver highly practical and industry-focused training programs that bridge the gap between academic knowledge and workplace demands, ensuring every graduate is job-ready and competitive in the global economy.
+                        </p>
+                    </div>
+                    
+                    <!-- Right Layout: Vision (50% width on md and larger) -->
+                    <div class="md:w-1/2 min-h-[150px] bg-blue-600 p-6 rounded-xl shadow-lg text-white flex flex-col justify-center">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <i class="fas fa-lightbulb text-2xl"></i>
+                            <h3 class="text-xl font-bold uppercase">Vision</h3>
+                        </div>
+                        <p class="text-sm font-light leading-snug">
+                            To be the premier training institution in the region, recognized for excellence in vocational and technical education, fostering innovation, and producing entrepreneurial and socially responsible professionals.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Why Study with Us Section (Full Width Container, White Background) -->
+        <section class="py-16 bg-white">
+            <!-- Child container (width 80%, centered, responsive padding) -->
+            <div id="study_with_us" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                
+                <!-- Title -->
+                <h2 class="text-3xl font-extrabold text-center mb-10 text-gray-800">
+                    Why Study with 
+                    <span class="bg-blue-600 text-white px-2 py-1 rounded-lg inline-block">International Training Institute?</span>
+                </h2>
+
+                <!-- Inner Container for Cards (80% width, centered) -->
+                <div class="mx-auto w-full lg:w-4/5">
+                    
+                    <!-- Cards Grid (Responsive layout: 1 col on small, 2 on medium, 5 on large/desktop) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+
+                        <!-- Card 1: Industry Qualifications (Blue) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-graduation-cap text-3xl mb-4 text-blue-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Industry-Recognized Qualifications</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Our certifications are valued by top employers, giving you a competitive edge in the job market right after graduation.</p>
+                        </div>
+
+                        <!-- Card 2: Expert Lecturers (Green) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-chalkboard-teacher text-3xl mb-4 text-green-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Expert & Certified Lecturers</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Learn from seasoned professionals who bring real-world experience and industry insights directly into the classroom.</p>
+                        </div>
+                        
+                        <!-- Card 3: Affordable Fees (Yellow) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-money-check-alt text-3xl mb-4 text-yellow-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Affordable Tuition Fees</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">We believe in quality education that is accessible and affordable, designed to respect your financial budget.</p>
+                        </div>
+                        
+                        <!-- Card 4: Global Opportunities (Red) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-globe text-3xl mb-4 text-red-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Global Learning Opportunities</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Access international exchange programs and digital resources to gain a broader global perspective on your studies.</p>
+                        </div>
+
+                        <!-- Card 5: High Employment (Purple) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-briefcase text-3xl mb-4 text-purple-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">High Graduate Employment</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Our curriculum focuses intensely on job readiness and career placement, leading to excellent post-graduation outcomes.</p>
+                        </div>
+
+                        <!-- Card 6: State-of-the-Art Facilities (Cyan) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-laptop-code text-3xl mb-4 text-cyan-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">State-of-the-Art Facilities</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Benefit from modern computer labs, well-stocked libraries, and advanced technology learning centers.</p>
+                        </div>
+                        
+                        <!-- Card 7: Vibrant Campus Life (Pink) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-users text-3xl mb-4 text-pink-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Vibrant Campus Life</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Join diverse clubs, participate in sporting events, and engage in student activities that enhance your university experience.</p>
+                        </div>
+
+                        <!-- Card 8: Industry Partnerships (Orange) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-handshake text-3xl mb-4 text-orange-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Strong Industry Partnerships</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Network with leading companies through frequent guest lectures, workshops, and internship opportunities.</p>
+                        </div>
+
+                        <!-- Card 9: Multiple Campuses (Teal) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-map-marker-alt text-3xl mb-4 text-teal-600"></i>
+                            <p class="text-xs font-semibold text-gray-800 mb-2">Multiple Campus Locations</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">Study close to home or work with several convenient campus locations across the region.</p>
+                        </div>
+                        
+                        <!-- Card 10: Secure Environment (Indigo) -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 text-center flex flex-col items-center">
+                            <i class="fas fa-shield-alt text-3xl mb-4 text-indigo-600"></i>
+                            <p class="text-sm font-semibold text-gray-800 mb-2">Secure and Supportive Environment</p>
+                            <p class="text-xs text-gray-500 line-clamp-3">We provide dedicated student welfare and security services to ensure a safe and comfortable learning environment for all.</p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section (Full Width, Primary Background with Animation) -->
+        <section class="w-full py-10 text-white animated-bg-primary">
+            <!-- Child container (width 80%, centered, responsive padding) -->
+            <div id="statistic" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row justify-around items-center gap-8 md:gap-4">
+                    
+                    <!-- Card 1: Years of Excellence -->
+                    <div class="flex-1 min-w-[150px] bg-blue-500/20 rounded-lg p-6 text-center shadow-md">
+                        <p class="text-5xl font-extrabold mb-2">
+                            25<span class="text-blue-200">+</span>
+                        </p>
+                        <p class="text-base font-semibold uppercase tracking-wide">Years of Excellence</p>
+                    </div>
+
+                    <!-- Card 2: Programs -->
+                    <div class="flex-1 min-w-[150px] bg-blue-500/20 rounded-lg p-6 text-center shadow-md">
+                        <p class="text-5xl font-extrabold mb-2">
+                            20<span class="text-blue-200">+</span>
+                        </p>
+                        <p class="text-base font-semibold uppercase tracking-wide">Programs</p>
+                    </div>
+
+                    <!-- Card 3: Graduates -->
+                    <div class="flex-1 min-w-[150px] bg-blue-500/20 rounded-lg p-6 text-center shadow-md">
+                        <p class="text-5xl font-extrabold mb-2">
+                            22000<span class="text-blue-200">+</span>
+                        </p>
+                        <p class="text-base font-semibold uppercase tracking-wide">Graduates</p>
+                    </div>
+
+                    <!-- Card 4: Staff -->
+                    <div class="flex-1 min-w-[150px] bg-blue-500/20 rounded-lg p-6 text-center shadow-md">
+                        <p class="text-5xl font-extrabold mb-2">
+                            200<span class="text-blue-200">+</span>
+                        </p>
+                        <p class="text-base font-semibold uppercase tracking-wide">Staff</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Courses Section (Full Width, White Background) -->
+        <section class="w-full py-16 bg-white">
+            <!-- Child container (width 80%, centered, responsive padding) -->
+            <div id="our_courses" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                
+                <!-- Header -->
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-bold text-gray-800 tracking-wide mb-2">
+                        Explore Our Courses
+                    </h2>
+                    <!-- Small Primary Divider -->
+                    <div class="w-5 h-1.5 bg-blue-600 rounded-full mx-auto mb-4"></div>
+                    <!-- Subtitle -->
+                    <p class="text-gray-600 max-w-2xl mx-auto text-lg">
+                        Discover a variety of courses designed to shape your future. Choose your campus, select your program, and start your journey today.
+                    </p>
+                </div>
+                
+                <!-- Course Cards Slider Container -->
+                <div class="relative mt-8 group">
+                    
+                    <!-- Scrollable Content Area -->
+                    <div id="courseSlider" class="flex space-x-6 overflow-x-scroll snap-x snap-mandatory py-4">
+
+                        <!-- Card 1: Certificate Courses -->
+                        <div class="flex-none w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/4 h-[150px] bg-cover bg-center rounded-xl shadow-lg snap-start cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+                             style="background-image: url('https://placehold.co/400x150/1d4ed8/ffffff?text=Certificate+Courses');">
+                            <div class="bg-black/40 w-full h-full flex items-center justify-center rounded-xl p-4">
+                                <p class="text-xl font-bold text-white uppercase tracking-wider text-center">Certificate Courses</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Diploma Courses -->
+                        <div class="flex-none w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/4 h-[150px] bg-cover bg-center rounded-xl shadow-lg snap-start cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+                             style="background-image: url('https://placehold.co/400x150/065f46/ffffff?text=Diploma+Courses');">
+                            <div class="bg-black/40 w-full h-full flex items-center justify-center rounded-xl p-4">
+                                <p class="text-xl font-bold text-white uppercase tracking-wider text-center">Diploma Courses</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 3: Advanced Diploma -->
+                        <div class="flex-none w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/4 h-[150px] bg-cover bg-center rounded-xl shadow-lg snap-start cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+                             style="background-image: url('https://placehold.co/400x150/9d174d/ffffff?text=Advanced+Diploma');">
+                            <div class="bg-black/40 w-full h-full flex items-center justify-center rounded-xl p-4">
+                                <p class="text-xl font-bold text-white uppercase tracking-wider text-center">Advanced Diploma</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 4: 2YR Diploma -->
+                        <div class="flex-none w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/4 h-[150px] bg-cover bg-center rounded-xl shadow-lg snap-start cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+                             style="background-image: url('https://placehold.co/400x150/fb923c/ffffff?text=2YR+Diploma');">
+                            <div class="bg-black/40 w-full h-full flex items-center justify-center rounded-xl p-4">
+                                <p class="text-xl font-bold text-white uppercase tracking-wider text-center">2YR Diploma</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Card 5: Degree -->
+                        <div class="flex-none w-[90%] sm:w-1/2 md:w-1/3 lg:w-1/4 h-[150px] bg-cover bg-center rounded-xl shadow-lg snap-start cursor-pointer transition-transform duration-300 hover:scale-[1.03]"
+                             style="background-image: url('https://placehold.co/400x150/15803d/ffffff?text=Degree+Programs');">
+                            <div class="bg-black/40 w-full h-full flex items-center justify-center rounded-xl p-4">
+                                <p class="text-xl font-bold text-white uppercase tracking-wider text-center">Degree Programs</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Navigation Arrows (Hidden on small screens) -->
+                    <button id="scrollLeft" class="absolute top-1/2 -left-3 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 transition duration-300 hidden md:block z-10 opacity-70 group-hover:opacity-100">
+                        <i class="fas fa-chevron-left text-blue-600"></i>
+                    </button>
+                    <button id="scrollRight" class="absolute top-1/2 -right-3 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 transition duration-300 hidden md:block z-10 opacity-70 group-hover:opacity-100">
+                        <i class="fas fa-chevron-right text-blue-600"></i>
+                    </button>
+                </div>
+
+                <!-- Button: View All Courses -->
+                <div class="text-center mt-10">
+                    <a href="view-courses.html" 
+                       class="inline-block bg-blue-600 text-white font-bold py-3 px-10 shadow-lg 
+                              rounded-l-full rounded-r-full hover:bg-blue-700 
+                              transition duration-300 transform hover:scale-[1.05]">
+                        View All Courses
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Ready_now Section (Call to Action) -->
+        <section class="w-full bg-blue-800 py-12">
+            <!-- Child container (width 90%, centered) -->
+            <div id="Ready_now" class="mx-auto w-[90%] px-4 sm:px-6 lg:px-8">
+                <!-- Flex layout for left and right containers, responsive to center on mobile -->
+                <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                    
+                    <!-- Left container: Text -->
+                    <div class="left_container">
+                        <p class="text-3xl font-bold text-white text-center md:text-left leading-snug">
+                            Ready to take the next step?
+                        </p>
+                    </div>
+
+                    <!-- Right container: Button -->
+                    <div class="right_container flex-shrink-0">
+                        <a href="applyonline.html"
+                           class="inline-block bg-yellow-400 text-black font-bold text-lg 
+                                  py-3 px-10 rounded-full shadow-xl 
+                                  hover:bg-yellow-500 transition duration-300 
+                                  transform hover:scale-[1.05] active:scale-95">
+                            Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Corporate Training Section -->
+        <section class="w-full py-16 bg-white">
+            <!-- Child container (width 80%, centered, responsive padding) -->
+            <div id="corporate_training" class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8">
+                
+                <!-- Main Layout: Left (Text) and Right (Image) -->
+                <div class="flex flex-col md:flex-row items-center gap-10">
+                    
+                    <!-- Left Container: Text Content (50% width on medium screens and up) -->
+                    <div class="left_container md:w-1/2">
+                        
+                        <!-- Small Link/Breadcrumb Text -->
+                        <p class="text-sm font-medium text-gray-500 uppercase mb-2">
+                            Short Courses – On Site & Online
+                        </p>
+
+                        <!-- Title (20px, bold) -->
+                        <h2 class="text-2xl font-bold text-gray-800 tracking-wide">
+                            Corporate Training
+                        </h2>
+
+                        <!-- Horizontal Line (width: 30px, height: 5px, primary color) aligned left. -->
+                        <div class="w-[30px] h-1.5 bg-blue-600 rounded-full mb-6 mt-1"></div>
+
+                        <!-- Paragraph 1 -->
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            Elevate your workforce with our custom-designed corporate training programs. We offer tailored solutions ranging from essential IT skills and advanced business management to specialized technical training, delivered conveniently either on-site at your premises or through flexible online formats.
+                        </p>
+
+                        <!-- Paragraph 2 -->
+                        <p class="text-gray-600 mb-6 leading-relaxed">
+                            Investing in employee development leads directly to improved productivity, higher retention rates, and a competitive advantage. Partner with us to future-proof your team’s capabilities and achieve your organizational goals efficiently.
+                        </p>
+
+                        <!-- 4 Points in Two Columns with Tick Icons -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 mb-8">
+                            
+                            <!-- Point 1 -->
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-blue-600 mt-1 flex-shrink-0"></i>
+                                <p class="text-gray-700 text-sm">Customized Curriculum</p>
+                            </div>
+                            
+                            <!-- Point 2 -->
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-blue-600 mt-1 flex-shrink-0"></i>
+                                <p class="text-gray-700 text-sm">Flexible Delivery Options</p>
+                            </div>
+                            
+                            <!-- Point 3 -->
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-blue-600 mt-1 flex-shrink-0"></i>
+                                <p class="text-gray-700 text-sm">Certified Industry Experts</p>
+                            </div>
+                            
+                            <!-- Point 4 -->
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-blue-600 mt-1 flex-shrink-0"></i>
+                                <p class="text-gray-700 text-sm">Measurable Skill Improvement</p>
+                            </div>
+                            
+                        </div>
+                        
+                        <!-- Links -->
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6">
+                            
+                            <!-- View More Link (Red color with arrow) -->
+                            <a href="#" 
+                               class="inline-flex items-center space-x-2 text-red-600 font-semibold 
+                                      hover:text-red-800 transition duration-150 group">
+                                <span>View More</span>
+                                <i class="fas fa-arrow-right text-sm transition-transform duration-300 group-hover:translate-x-1"></i>
+                            </a>
+
+                            <!-- Download Prospectus Button (Secondary button style) -->
+                            <a href="#"
+                               class="inline-block bg-gray-200 text-gray-800 font-semibold py-2 px-6 rounded-lg 
+                                      shadow-md hover:bg-gray-300 transition duration-300 active:scale-95">
+                                Download Prospectus
+                            </a>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Right Container: Image (50% width on medium screens and up, centered on mobile) -->
+                    <div class="right_container md:w-1/2 flex justify-center md:justify-end">
+                        <!-- Corporate Trainings Image Placeholder (300px x 300px, border radius 20px) -->
+                        <img 
+                            src="https://placehold.co/300x300/10b981/ffffff?text=Corporate+Training" 
+                            alt="Corporate Training Image" 
+                            class="w-[300px] h-[300px] object-cover rounded-[20px] shadow-2xl border-4 border-white"
+                            onerror="this.onerror=null;this.src='https://placehold.co/300x300/10b981/ffffff?text=Corporate+Training';"
+                        />
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <!-- Developed By/Footer Section (Full width, dark background) -->
+    <footer id="developer_info" class="w-full bg-gray-900 py-6 border-t border-blue-700">
+        <!-- Child container (width 80%, centered) -->
+        <div class="mx-auto w-full md:w-4/5 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400">
+            <p class="mb-2">
+                &copy; <span id="currentYear"></span> International Training Institute (ITI). All Rights Reserved.
+            </p>
+            <p>
+                Developed by <span class="text-blue-400 font-semibold">Samuel Kaumbal</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Script for Slider and Footer Functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('courseSlider');
+            const scrollLeftBtn = document.getElementById('scrollLeft');
+            const scrollRightBtn = document.getElementById('scrollRight');
+
+            // --- Slider Functionality ---
+            // Determine scroll amount based on screen width (to scroll by one card width)
+            const getScrollAmount = () => {
+                // Get the width of the first card (assuming all are uniform)
+                const firstCard = slider.querySelector('.flex-none');
+                if (firstCard) {
+                    // Use card width + space (6/16rem = 24px)
+                    return firstCard.offsetWidth + 24; 
+                }
+                // Fallback scroll amount
+                return 300; 
+            };
+
+            if (scrollLeftBtn && slider) {
+                scrollLeftBtn.addEventListener('click', () => {
+                    const scrollAmount = getScrollAmount();
+                    slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                });
+            }
+
+            if (scrollRightBtn && slider) {
+                scrollRightBtn.addEventListener('click', () => {
+                    const scrollAmount = getScrollAmount();
+                    slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                });
+            }
+
+            // --- Footer Functionality (Dynamic Year) ---
+            const currentYearSpan = document.getElementById('currentYear');
+            if (currentYearSpan) {
+                currentYearSpan.textContent = new Date().getFullYear();
+            }
+        });
+    </script>
+
+</body>
+</html>
