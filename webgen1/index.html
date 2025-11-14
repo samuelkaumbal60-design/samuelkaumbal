@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNG MarketPlace | Discover the Finest</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Define Inter font and smooth scrolling */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* Custom scrollbar for a clean look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #E53E3E; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #1A202C; }
+
+        /* Gold accent */
+        .gold-text { color: #D69E2E; }
+        .gold-border { border-color: #D69E2E; }
+
+        /* Slideshow custom styling for smooth transition */
+        #slides-container {
+            transition: transform 1s ease-in-out;
+        }
+
+        /* Fixed card image height for consistency on grid */
+        .card-image {
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        /* Quantity box styling for clean button integration */
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #d1d5db; /* gray-300 */
+            border-radius: 0.5rem; /* rounded-lg */
+            overflow: hidden;
+        }
+        .quantity-control button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6; /* gray-100 */
+            transition: background 0.2s;
+        }
+        .quantity-control button:hover {
+            background: #e5e7eb; /* gray-200 */
+        }
+        .quantity-control input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            padding: 0;
+            margin: 0;
+            height: 40px;
+            font-weight: 600;
+        }
+        .quantity-control button:first-child { border-right: 1px solid #d1d5db; }
+        .quantity-control button:last-child { border-left: 1px solid #d1d5db; }
+    </style>
+</head>
+<body class="bg-white min-h-screen text-gray-800">
+
+    <!-- Firebase Setup Script (MANDATORY) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- Global Variables (Required by Canvas environment) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { /* Mock Config */ };
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // --- Firebase Initialization ---
+        let app, db, auth;
+        let localUserId = 'anonymous-' + Math.random().toString(36).substring(2, 9);
+        
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            
+            // Handle initial authentication
+            const initializeAuth = async () => {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        localUserId = auth.currentUser.uid;
+                        // console.log("Signed in with custom token.");
+                    } else {
+                        const userCredential = await signInAnonymously(auth);
+                        localUserId = userCredential.user.uid;
+                        // console.log("Signed in anonymously.");
+                    }
+                } catch (error) {
+                    console.error("Firebase Auth Error:", error);
+                    // Fallback to anonymous state if custom token fails
+                    const userCredential = await signInAnonymously(auth);
+                    localUserId = userCredential.user.uid;
+                }
+            };
+            
+            initializeAuth();
+            
+        } catch (e) {
+            console.error("Firebase setup failed. Running without real persistence.", e);
+        }
+
+        // Expose global variables if needed for debugging, but we'll use local JS logic for UI state for now.
+        window.firebaseApp = app;
+        window.firebaseDb = db;
+        window.firebaseAuth = auth;
+        window.localUserId = localUserId;
+    </script>
+    
+    <!-- HEADER SECTION (ROW 1) - Reused for all pages -->
+    <header class="w-full bg-dark text-white shadow-md sticky top-0 z-50 bg-black">
+        <div id="row1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center h-20">
+            
+            <!-- Logo/Branding (Left) - Clicking returns to Home -->
+            <div class="flex-shrink-0 cursor-pointer" onClick="renderPage('home')">
+                <h1 class="text-3xl font-extrabold tracking-tight">
+                    <span class="text-white">PNG</span>
+                    <span class="gold-text">MarketPlace</span>
+                </h1>
+            </div>
+
+            <!-- Navigation & Actions (Right) -->
+            <div class="flex items-center space-x-4">
+                
+                <!-- Search Bar -->
+                <div class="hidden sm:flex items-center bg-gray-900 rounded-lg p-2 border border-red-600 focus-within:border-amber-500 transition duration-300">
+                    <i class="fas fa-search text-gray-400 mr-2"></i>
+                    <input type="text" placeholder="Search products..." class="bg-transparent text-white placeholder-gray-400 focus:outline-none w-48">
+                </div>
+
+                <!-- User Actions (Dynamic based on state) -->
+                <div id="user-actions" class="flex space-x-3 items-center">
+                    <!-- Buttons will be dynamically updated by JS -->
+                    <!-- Default State: Login & Register -->
+                    <button id="login-btn" onClick="openModal('login-modal')" class="hidden bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 shadow-md whitespace-nowrap">
+                        Login
+                    </button>
+                    <button id="register-btn" onClick="openModal('register-modal')" class="hidden bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg transition duration-300 shadow-md whitespace-nowrap">
+                        Register
+                    </button>
+
+                    <!-- Logged-in State: Profile, Cart, Logout -->
+                    <button id="profile-btn" onClick="showMessage('Profile clicked. User profile page coming soon!')" class="hidden text-white hover:text-red-600 transition duration-300 p-2 rounded-full">
+                        <i class="fas fa-user-circle text-xl"></i>
+                        <span class="hidden sm:inline ml-2 font-medium">Profile</span>
+                    </button>
+                    <button id="cart-btn" onClick="renderPage('cart')" class="text-white hover:text-red-600 transition duration-300 p-2 rounded-full relative">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+                    </button>
+                    <button id="logout-btn" onClick="handleLogout()" class="hidden bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 whitespace-nowrap">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HOME PAGE CONTENT CONTAINER -->
+    <div id="home-page">
+        <!-- HERO SECTION (ROW 2) - Welcome Message and Image -->
+        <section id="row2" class="w-full bg-gray-100 py-16 sm:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+                    
+                    <!-- Left Container: Image -->
+                    <div class="lg:w-1/2 w-full order-2 lg:order-1">
+                        <!-- Placeholder Image for PNG MarketPlace -->
+                        <img
+                            src="images/marketplace.png"
+                            alt="A vibrant image representing the diverse products and culture of Papua New Guinea"
+                            class="rounded-2xl shadow-2xl object-cover w-full h-auto transform transition duration-500 hover:scale-[1.02]"
+                            onerror="this.onerror=null;this.src='https://placehold.co/800x600/1e293b/E53E3E?text=PNG+MarketPlace+Hero+Image';"
+                        >
+                    </div>
+
+                    <!-- Right Container: Title and Welcome Message -->
+                    <div class="lg:w-1/2 w-full order-1 lg:order-2 text-center lg:text-left">
+                        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-tight mb-4">
+                            Discover the Finest Products of <span class="text-red-600">Papua New Guinea</span>
+                        </h2>
+                        <p class="mt-4 text-lg text-gray-600 max-w-xl mx-auto lg:mx-0">
+                            Welcome to the digital heart of PNG commerce. Explore a diverse collection of high-quality goods, from traditional crafts and coffee to fresh produce and unique local services, connecting global buyers directly with local producers. Experience the spirit of the 'Land of the Unexpected'.
+                        </p>
+                        <a href="#" onClick="showMessage('Explore clicked!')" class="mt-8 inline-block bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 px-8 rounded-xl shadow-lg transition duration-300 transform hover:-translate-y-1">
+                            Explore Collections
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED SLIDESHOW SECTION -->
+        <section id="slideshow" class="w-full py-12 bg-gray-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-8 text-white">
+                    Featured Highlights & Promotions
+                </h2>
+                <!-- SLIDESHOW CONTAINER -->
+                <div class="relative w-full overflow-hidden rounded-2xl shadow-2xl h-[40vh] md:h-[60vh] lg:h-[70vh]">
+                    <!-- Slide Track - Handles the horizontal movement -->
+                    <div id="slides-container" class="absolute inset-0 flex h-full" style="transform: translateX(0%);">
+                        
+                        <!-- SLIDE 1: Red Promotion -->
+                        <div class="min-w-full flex-shrink-0 flex flex-col items-center justify-center bg-red-600 p-8 text-center">
+                            <h3 class="text-4xl sm:text-6xl font-extrabold gold-text mb-4 animate-pulse">FLASH SALE ALERT!</h3>
+                            <p class="text-xl sm:text-3xl font-semibold">50% OFF the Traditional PNG Crafts Collection</p>
+                            <button class="mt-6 bg-black text-white py-3 px-8 rounded-full font-medium shadow-lg hover:bg-gray-800 transition transform hover:scale-105">
+                                Shop Crafts Now
+                            </button>
+                        </div>
+
+                        <!-- SLIDE 2: Dark/Black Promotion -->
+                        <div class="min-w-full flex-shrink-0 flex flex-col items-center justify-center bg-black p-8 text-center">
+                            <h3 class="text-4xl sm:text-6xl font-extrabold text-white mb-4">PREMIUM PNG COFFEE</h3>
+                            <p class="text-xl sm:text-3xl font-semibold gold-text">Direct from the Highlands to Your Cup — Free Shipping!</p>
+                            <button class="mt-6 bg-red-600 text-white py-3 px-8 rounded-full font-medium shadow-lg hover:bg-red-700 transition transform hover:scale-105">
+                                View Coffee Range
+                            </button>
+                        </div>
+
+                        <!-- SLIDE 3: Gold/Light Promotion -->
+                        <div class="min-w-full flex-shrink-0 flex flex-col items-center justify-center bg-amber-500 p-8 text-center text-gray-900">
+                            <h3 class="text-4xl sm:text-6xl font-extrabold text-gray-900 mb-4">SUPPORT LOCAL</h3>
+                            <p class="text-xl sm:text-3xl font-semibold">Fresh Produce & Services Daily, Directly Supporting PNG Farmers</p>
+                            <button class="mt-6 bg-black text-white py-3 px-8 rounded-full font-medium shadow-lg hover:bg-gray-800 transition transform hover:scale-105">
+                                See Latest Harvest
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation Dots -->
+                    <div id="slideshow-dots" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-3">
+                        <button class="w-3 h-3 rounded-full bg-white opacity-50 transition-opacity duration-300 shadow-md" data-slide="0" onClick="goToSlide(0)"></button>
+                        <button class="w-3 h-3 rounded-full bg-white opacity-50 transition-opacity duration-300 shadow-md" data-slide="1" onClick="goToSlide(1)"></button>
+                        <button class="w-3 h-3 rounded-full bg-white opacity-50 transition-opacity duration-300 shadow-md" data-slide="2" onClick="goToSlide(2)"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCT CATEGORIES GRID SECTION -->
+        <section id="product-grid" class="w-full py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-4xl font-extrabold text-center text-gray-900 mb-12">
+                    Explore Categories of PNG Local Products
+                </h2>
+
+                <!-- Product Cards will be injected here by JavaScript -->
+                <div id="product-cards-container">
+                    <!-- Content will be rendered dynamically -->
+                </div>
+            </div>
+        </section>
+    </div> <!-- END HOME PAGE CONTAINER -->
+    
+    <!-- PRODUCT DETAILS PAGE CONTAINER -->
+    <main id="details-page" class="hidden w-full py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <button onClick="renderPage('home')" class="mb-6 text-red-600 hover:text-red-700 font-semibold flex items-center transition duration-200">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Products
+            </button>
+            
+            <div id="product-details-content" class="bg-gray-50 p-6 sm:p-10 rounded-2xl shadow-xl border border-gray-200">
+                <!-- Product specific content will be injected here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- SHOPPING CART PAGE CONTAINER -->
+    <main id="cart-page" class="hidden w-full py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-10 border-b pb-2">
+                Your Shopping Cart
+            </h2>
+            
+            <div class="lg:flex lg:space-x-10">
+                
+                <!-- Cart Items List (Left Column - 2/3) -->
+                <div class="lg:w-2/3">
+                    <div id="cart-items-container" class="space-y-6">
+                        <!-- Cart items will be rendered here -->
+                    </div>
+                    <div id="empty-cart-message" class="hidden bg-gray-50 p-6 rounded-xl text-center text-lg font-medium text-gray-600 border border-dashed mt-8">
+                        <i class="fas fa-shopping-basket text-4xl text-red-400 mb-3"></i>
+                        <p>Your cart is empty. Time to find some amazing PNG products!</p>
+                        <button onClick="renderPage('home')" class="mt-4 text-red-600 hover:text-red-700 font-semibold">Start Shopping</button>
+                    </div>
+                </div>
+
+                <!-- Order Summary (Right Column - 1/3) -->
+                <div class="lg:w-1/3 mt-10 lg:mt-0 sticky top-24 self-start">
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4 pb-3 border-b">Order Summary</h3>
+                        
+                        <div class="space-y-3 text-lg">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="font-semibold text-gray-800" id="cart-subtotal">K0.00</span>
+                            </div>
+                            
+                            <div class="flex justify-between border-b pb-4">
+                                <span class="text-gray-600">Shipping</span>
+                                <span class="font-semibold text-gray-800">TBD</span>
+                            </div>
+                            
+                            <div class="flex justify-between text-xl font-bold pt-4">
+                                <span>Total</span>
+                                <span class="text-red-600" id="cart-total">K0.00</span>
+                            </div>
+                        </div>
+                        
+                        <button onClick="renderPage('checkout')" class="mt-8 w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 rounded-xl text-lg transition duration-300 shadow-lg">
+                            Proceed to Checkout <i class="fas fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- CHECKOUT PAGE CONTAINER (NEW) -->
+    <main id="checkout-page" class="hidden w-full py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-10 border-b pb-2">
+                Checkout
+            </h2>
+            
+            <!-- Checkout Form and Summary Layout -->
+            <div id="checkout-content" class="lg:flex lg:space-x-10">
+                
+                <!-- Left: Shipping & Payment Details (lg:w-2/3) -->
+                <div class="lg:w-2/3 bg-gray-50 p-6 rounded-xl shadow-lg border border-gray-200 h-fit">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4 pb-3 border-b">Shipping & Payment Details</h3>
+                    
+                    <!-- Order ID -->
+                    <div class="mb-6 bg-red-100 p-3 rounded-lg border border-red-300 flex justify-between items-center">
+                        <p class="text-sm font-semibold text-red-700">Order ID:</p>
+                        <span id="checkout-order-id" class="text-xl font-extrabold text-red-900"></span>
+                    </div>
+
+                    <form onSubmit="handleConfirmOrder(event)" class="space-y-6">
+                        <!-- Delivery Address -->
+                        <div>
+                            <label for="delivery-address" class="block text-lg font-bold text-gray-800 mb-2">Delivery Address (PNG)</label>
+                            <textarea id="delivery-address" rows="5" required 
+                                class="w-full p-4 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500"
+                                placeholder="E.g., Lot 12, Section 345, Boroko Drive, Port Moresby, NCD"
+                            ></textarea>
+                        </div>
+                        
+                        <!-- Payment Method -->
+                        <div>
+                            <p class="block text-lg font-bold text-gray-800 mb-3">Payment Method</p>
+                            <div class="space-y-3">
+                                <!-- Option 1: Cash on Delivery (Default) -->
+                                <label class="flex items-center p-4 bg-white rounded-lg shadow-md border border-red-500 cursor-pointer">
+                                    <input type="radio" name="payment-method" value="COD" checked class="form-radio h-5 w-5 text-red-600">
+                                    <span class="ml-3 text-lg font-semibold text-gray-800">Cash on Delivery (COD)</span>
+                                </label>
+
+                                <!-- Option 2: Credit/Debit Card (Coming Soon) -->
+                                <label class="flex items-center p-4 bg-gray-200 rounded-lg border border-gray-300 cursor-not-allowed opacity-70">
+                                    <input type="radio" name="payment-method" value="Card" disabled class="form-radio h-5 w-5 text-gray-400">
+                                    <span class="ml-3 text-lg font-semibold text-gray-500">Credit/Debit Card (Coming Soon)</span>
+                                    <i class="fas fa-credit-card ml-auto text-xl text-gray-500"></i>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Order Button -->
+                        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-4 rounded-xl text-xl transition duration-300 shadow-lg mt-8">
+                            <i class="fas fa-check-circle mr-2"></i> Confirm Order & Submit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Order Summary (lg:w-1/3) -->
+                <div class="lg:w-1/3 mt-10 lg:mt-0 sticky top-24 self-start">
+                    <div class="bg-white p-6 rounded-xl shadow-2xl border-t-8 border-amber-500">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4 pb-3 border-b">Your Order Summary</h3>
+                        
+                        <!-- Items List -->
+                        <div id="checkout-items-list" class="space-y-3 mb-6">
+                            <!-- Items populated here -->
+                        </div>
+                        
+                        <!-- Totals -->
+                        <div class="space-y-3 text-lg pt-4 border-t border-gray-200">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="font-semibold text-gray-800" id="checkout-subtotal">K0.00</span>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Shipping (Est.)</span>
+                                <span class="font-semibold text-gray-800" id="checkout-shipping">K0.00</span>
+                            </div>
+                            
+                            <div class="flex justify-between text-2xl font-extrabold pt-4 border-t border-gray-300">
+                                <span>Total</span>
+                                <span class="text-red-600" id="checkout-total">K0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmation/Success Screen (Initially Hidden) -->
+            <div id="confirmation-screen" class="hidden absolute inset-0 bg-white p-10 flex items-center justify-center">
+                <div class="max-w-xl text-center p-8 bg-green-50 border-4 border-green-400 rounded-2xl shadow-2xl">
+                    <i class="fas fa-box-open text-6xl text-green-600 mb-6 animate-bounce"></i>
+                    <h3 class="text-4xl font-extrabold text-gray-900 mb-4">Order Confirmed!</h3>
+                    <p class="text-xl text-gray-700 mb-8">
+                        Thank you for shopping with PNG MarketPlace. Your order has been successfully placed.
+                    </p>
+                    <div class="bg-white p-4 rounded-xl inline-block shadow-inner border border-green-200">
+                        <p class="text-lg font-bold text-green-700">Your Order ID:</p>
+                        <p id="confirmed-order-id" class="text-3xl font-extrabold text-green-900 mt-1"></p>
+                    </div>
+                    <p class="mt-8 text-md text-gray-600">
+                        We will contact you shortly to confirm the delivery address and payment details.
+                    </p>
+                    <button onClick="renderPage('home'); shoppingCart = []; updateCartCount();" 
+                            class="mt-10 bg-amber-500 hover:bg-amber-600 text-black font-extrabold py-3 px-8 rounded-xl text-lg transition duration-300 shadow-md">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="w-full bg-gray-900 py-8 mt-16 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm text-gray-400">
+                &copy;2025 – PNG MarketPlace – Developed by Samuel Kaumbal
+            </p>
+        </div>
+    </footer>
+
+    <!-- Global Message/Alert Pop-up (Replaces alert()) -->
+    <div id="message-box" class="fixed top-5 right-5 z-[100] p-4 rounded-xl shadow-xl transition-all duration-300 transform opacity-0 translate-x-full bg-white border-l-4 border-red-600" role="alert">
+        <p class="font-semibold" id="message-text">Message Content</p>
+    </div>
+
+    <!-- REGISTER MODAL (Hidden by default) -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all duration-300 scale-95">
+            <div class="flex justify-between items-center pb-3 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-900">Create Account</h3>
+                <button onClick="closeModal('register-modal')" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <form id="register-form" class="pt-4 space-y-4">
+                <div>
+                    <label for="reg-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                    <input type="text" id="reg-name" required class="mt-1 p-3 w-full border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div>
+                    <label for="reg-email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="reg-email" required class="mt-1 p-3 w-full border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div>
+                    <label for="reg-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <div class="mt-1 relative rounded-lg shadow-sm">
+                        <input type="password" id="reg-password" required class="p-3 w-full border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 pr-12">
+                        <button type="button" onClick="togglePasswordVisibility('reg-password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-red-600">
+                            <i class="fas fa-eye" id="reg-password-icon"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-lg transition duration-300">
+                    Register Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL (Hidden by default) -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all duration-300 scale-95">
+            <div class="flex justify-between items-center pb-3 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-900">Sign In</h3>
+                <button onClick="closeModal('login-modal')" class="text-gray-400 hover:text-red-600 text-2xl">&times;</button>
+            </div>
+            <form id="login-form" class="pt-4 space-y-4">
+                <div>
+                    <label for="log-email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="log-email" required class="mt-1 p-3 w-full border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div>
+                    <label for="log-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <div class="mt-1 relative rounded-lg shadow-sm">
+                        <input type="password" id="log-password" required class="p-3 w-full border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 pr-12">
+                        <button type="button" onClick="togglePasswordVisibility('log-password')" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-red-600">
+                            <i class="fas fa-eye" id="log-password-icon"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-3 rounded-lg transition duration-300">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript for State Management, Modals, Slideshow, and Routing -->
+    <script>
+        // Global in-memory state for user authentication simulation
+        let isAuthenticated = false;
+        
+        // Global state for page routing
+        let currentPage = 'home'; 
+        let selectedProductId = null;
+        
+        // Global state for the shopping cart (Mock Data)
+        let shoppingCart = [
+            { id: 'C001', quantity: 1 },
+            { id: 'E001', quantity: 2 },
+            { id: 'A002', quantity: 1 },
+        ];
+        
+        // Fixed Shipping Cost for the demo
+        const SHIPPING_COST = 50.00; // Kina
+
+        // Mock Product Data for the grid (Updated with descriptions)
+        const localProducts = [
+            // Cars (3) - Local Used Cars/Imports
+            { id: 'C001', category: 'Cars', title: 'Toyota Land Cruiser (2018)', price: 'K120,000', unitPrice: 120000.00, img: 'images/Toyota2018.jpg', description: 'Extremely reliable and tough 4x4, perfect for PNG roads. Low mileage and well-maintained service history. Includes air conditioning and new all-terrain tires. Located in Port Moresby.' },
+            { id: 'C002', category: 'Cars', title: 'Isuzu D-Max Utility', price: 'K75,000', unitPrice: 75000.00, img: 'images/D-Max.jpg', description: 'Hard-working utility truck, ideal for commercial or farm use. Comes with a sturdy tray back, high ground clearance, and a powerful diesel engine. Recently serviced. Lae pickup only.' },
+            { id: 'C003', category: 'Cars', title: 'Nissan Navara (2020)', price: 'K95,000', unitPrice: 95000.00, img: 'images/IMG-1_600x400.jpg', description: 'A smooth and economical sedan for comfortable city driving. Excellent fuel efficiency and modern safety features. One previous owner, spotless interior. Located in Kokopo.' },
+
+            // Electronics (3) - General Electronics
+            { id: 'E001', category: 'Electronics', title: 'Inverter Generator (3.5kW)', price: 'K3,500', unitPrice: 3500.00, img: 'images/Solar_Inverter_Generator.jfif', description: 'Silent running 3.5kW inverter generator. Perfect for backup power for homes and small businesses. Fuel-efficient and portable design. Includes a 1-year warranty.' },
+            { id: 'E002', category: 'Electronics', title: 'Solar Panel Kit (200W)', price: 'K1,800', unitPrice: 1800.00, img: 'images/Exo-FP-200-TD.png', description: 'Complete 200W solar panel and controller kit. Ideal for remote area lighting and charging devices. Easy to install and highly durable for tropical conditions.' },
+            { id: 'E003', category: 'Electronics', title: 'Heavy Duty Radio', price: 'K450', unitPrice: 450.00, img: 'images/91kvZXuXA5L.jpg', description: 'Long-range, heavy-duty two-way radio set. Essential for reliable communication across long distances in rural PNG. Comes with two rechargeable batteries.' },
+
+            // Mobile Phones (3)
+            { id: 'M001', category: 'Mobile Phones', title: 'Samsung Galaxy A25', price: 'K1149', unitPrice: 850.00, img: 'images/sm_a256b_galaxy_a25.webp', description: 'Latest model Samsung with a large screen and excellent camera quality. Dual SIM capability, perfect for connecting across PNG networks. Unlocked and ready to use.' },
+            { id: 'M002', category: 'Mobile Phones', title: 'Nokia C21 Plus', price: 'K499', unitPrice: 499.00, img: 'images/51JkNV-XvhL._AC_SL1024.jpg', description: 'Durable and affordable smartphone known for its long battery life. Runs smoothly for everyday tasks and social media use. Includes charger and protective case.' },
+            { id: 'M003', category: 'Mobile Phones', title: 'BLU Bold N2', price: 'K1,200', unitPrice: 1200.00, img: 'images/BLU-BOLD-N2-featured-image.webp', description: 'Premium BLU phone with high-end features, large storage, and fast processing power. Excellent choice for gaming and heavy application use. Factory unlocked.' },
+            
+            // Houses or Apartments (5)
+            { id: 'H001', category: 'Property', title: 'Port Moresby Apartment', price: 'K850,000', unitPrice: 850000.00, img: 'images/Picture-m1-1024x575.png', description: 'Luxury 2-bedroom apartment with stunning harbor views in a secure complex. Amenities include a swimming pool and gym access. Ideal for expatriates or small families. Immediate possession available.' },
+            { id: 'H002', category: 'Property', title: 'Lae Family House', price: 'K1,000', unitPrice: 450000.00, img: 'images/Lae_City_House.jpg', description: 'Spacious 3-bedroom family home in a quiet, established suburb of Lae. Fully fenced with ample garden space and secure parking. Ready to move in.' },
+            { id: 'H003', category: 'Property', title: 'Kokopo Commercial Lot', price: 'K2,100,000', unitPrice: 2100000.00, img: 'images/presentation1-thumbnail-750x562-70.jpeg', description: 'Prime commercial land lot in the rapidly developing heart of Kokopo. Excellent location for a shopping center or large office building. Title deed available upon request.' },
+            { id: 'H004', category: 'Property', title: 'Gerehu Duplex Unit', price: 'K550,000', unitPrice: 550000.00, img: 'images/20200208.jpg', description: 'Well-maintained duplex unit located in Gerehu, Port Moresby. Great for investment with reliable rental income potential. Two bedrooms, one bathroom per unit.' },
+            { id: 'H005', category: 'Property', title: 'Madang Beachfront Villa', price: 'K1,500,000', unitPrice: 1500000.00, img: 'images/Lagoon+Bungalow.webp', description: 'Exquisite 4-bedroom beachfront villa in Madang. Offers direct access to the ocean and stunning sunset views. Perfect as a holiday home or luxury residence.' },
+
+            // Arts and Photography (3) - Local Crafts
+            { id: 'A001', category: 'Arts & Photography', title: 'Sepik River Carving', price: 'K200', unitPrice: 1200.00, img: 'images/0012-Painted-Carvings_6536(pp_w568_h378).jpg', description: 'Authentic, hand-carved piece from the Sepik River region. Represents a traditional spirit figure, signed by the renowned artist. Perfect for collectors or cultural display. Shipping worldwide.' },
+            { id: 'A002', category: 'Arts & Photography', title: 'Highlands Bilum Bag', price: 'K150', unitPrice: 250.00, img: 'images/bilum_bags.jpg', description: 'Hand-woven traditional Highlands Bilum bag made from natural fibers and dyes. Durable, colorful, and highly versatile. Each purchase directly supports the weaver.' },
+            { id: 'A003', category: 'Arts & Photography', title: 'Traditional Mask', price: 'K800', unitPrice: 800.00, img: 'images/Asaro_Holosa_Clay_Mask.png', description: 'Striking ceremonial mask from New Ireland Province. Features intricate shell and natural pigment detailing. A genuine piece of PNG cultural heritage.' },
+
+            // Fashion and Apparel (3) - PNG Clothing
+            { id: 'F001', category: 'Fashion & Apparel', title: 'PNG Flag T-Shirt', price: 'K45', unitPrice: 75.00, img: 'images/PNG_Shirt_Design.jpg', description: 'High-quality cotton t-shirt featuring a stylized PNG flag design. Comfortable and machine washable. Available in all sizes (S-XXL).'},
+            { id: 'F002', category: 'Fashion & Apparel', title: 'Ruffled Meri Blouse', price: 'K30', unitPrice: 150.00, img: 'images/FB_IMG_1637245408958.jpg', description: 'Elegant ruffled Meri blouse with a modern, flowy design. Made from breathable fabric, perfect for the tropical climate. Available in various local print patterns.' },
+            { id: 'F003', category: 'Fashion & Apparel', title: 'Tribal Print Slipper', price: 'K25', unitPrice: 50.00, img: 'images/mockup-63458b71_460x@2x.webp', description: 'Comfortable slip-on slippers featuring a vibrant traditional tribal print. Durable rubber sole for indoor and light outdoor use. Multiple sizes available.' },
+        ];
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize event listeners for forms
+            document.getElementById('register-form').addEventListener('submit', handleRegister);
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            
+            // Initial UI update and page render
+            updateHeaderUI();
+            updateCartCount();
+            renderPage(currentPage);
+
+            // Initialize Slideshow and Product Grid (Only runs if on 'home' page)
+            if (currentPage === 'home') {
+                initializeSlideshow();
+                renderProductGrid();
+            }
+        });
+
+        // --- Price and Product Helper Functions ---
+        
+        /** Converts a string price (e.g., "K1,200") to a number (1200) for calculation. */
+        const parsePrice = (priceString) => {
+            // Assumes the string is primarily for display; pulls the numeric value from mock data
+            return parseFloat(priceString.replace('K', '').replace(/,/g, '').trim()) || 0;
+        };
+
+        /** Formats a number back to the PNG currency string (e.g., 1200 -> "K1,200.00") */
+        const formatPrice = (price) => {
+            return `K${price.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+        };
+
+        /** Finds a product object in localProducts by its ID. */
+        const getProductById = (productId) => {
+            return localProducts.find(p => p.id === productId);
+        };
+        
+        /** Generates a unique, stylized Order ID. */
+        const generateOrderId = () => {
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const random = Math.floor(100000 + Math.random() * 900000); // 6 random digits
+            return `PNG-${year}${month}${day}-${random}`;
+        }
+
+
+        // --- Routing and View Management ---
+        
+        /** Handles switching between the main home page, details page, cart page, and checkout page. */
+        function renderPage(page, productId = null) {
+            currentPage = page;
+            selectedProductId = productId;
+            
+            const homePage = document.getElementById('home-page');
+            const detailsPage = document.getElementById('details-page');
+            const cartPage = document.getElementById('cart-page');
+            const checkoutPage = document.getElementById('checkout-page');
+            const confirmationScreen = document.getElementById('confirmation-screen');
+
+
+            // Hide all main pages/containers
+            homePage.classList.add('hidden');
+            detailsPage.classList.add('hidden');
+            cartPage.classList.add('hidden');
+            checkoutPage.classList.add('hidden');
+            confirmationScreen.classList.add('hidden'); // Ensure confirmation is hidden first
+
+            
+            // Show the selected page
+            if (page === 'details' && productId) {
+                detailsPage.classList.remove('hidden');
+                renderProductDetails(productId);
+            } else if (page === 'cart') {
+                cartPage.classList.remove('hidden');
+                renderCartPage();
+            } else if (page === 'checkout') {
+                 // Check if cart is empty before proceeding
+                if (shoppingCart.length === 0) {
+                    showMessage("Your cart is empty. Please add items before checking out.", false);
+                    renderPage('cart'); // Stay on the cart page or redirect home
+                    return;
+                }
+                checkoutPage.classList.remove('hidden');
+                renderCheckoutPage();
+            } else {
+                // Default to home
+                homePage.classList.remove('hidden');
+                renderProductGrid();
+            }
+            
+            // Scroll to the top
+            window.scrollTo(0, 0); 
+        }
+
+        // --- Cart Logic ---
+        
+        /** Updates the cart count displayed in the header icon */
+        function updateCartCount() {
+            const totalItems = shoppingCart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+        }
+
+        /** Handles Add to Cart button click */
+        function handleAddToCart(id, title) {
+            const existingItem = shoppingCart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                shoppingCart.push({ id, quantity: 1 });
+            }
+            
+            updateCartCount();
+            showMessage(`${title} added to cart. Quantity: ${existingItem ? existingItem.quantity : 1}.`, true);
+        }
+        
+        /** Changes the quantity of an item in the cart and re-renders. */
+        function updateQuantity(id, change) {
+            const itemIndex = shoppingCart.findIndex(item => item.id === id);
+            
+            if (itemIndex > -1) {
+                const newQuantity = shoppingCart[itemIndex].quantity + change;
+                
+                if (newQuantity <= 0) {
+                    // Remove item if quantity is zero or less
+                    shoppingCart.splice(itemIndex, 1);
+                } else {
+                    shoppingCart[itemIndex].quantity = newQuantity;
+                }
+                
+                updateCartCount();
+                renderCartPage();
+            }
+        }
+
+        /** Renders the Shopping Cart Page content. */
+        function renderCartPage() {
+            const container = document.getElementById('cart-items-container');
+            const emptyMessage = document.getElementById('empty-cart-message');
+            
+            // Clear current content
+            container.innerHTML = '';
+            
+            let cartHtml = '';
+            let subtotal = 0;
+
+            if (shoppingCart.length === 0) {
+                emptyMessage.classList.remove('hidden');
+                document.getElementById('cart-subtotal').textContent = formatPrice(0);
+                document.getElementById('cart-total').textContent = formatPrice(0);
+                return;
+            }
+            
+            emptyMessage.classList.add('hidden');
+
+            shoppingCart.forEach(cartItem => {
+                const product = getProductById(cartItem.id);
+                if (!product) return; // Skip if product data is missing
+
+                const unitPrice = product.unitPrice; // Use unitPrice directly
+                const itemTotal = unitPrice * cartItem.quantity;
+                subtotal += itemTotal;
+
+                cartHtml += `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center bg-white p-4 rounded-xl shadow-md border-l-4 border-red-600">
+                        <!-- Product Info (ID, Name, Price) -->
+                        <div class="flex-grow">
+                            <p class="text-sm font-light text-gray-500 mb-1">ID: ${product.id}</p>
+                            <h4 class="text-xl font-bold text-gray-900">${product.title}</h4>
+                            <p class="text-md text-gray-600">Unit Price: ${product.price}</p>
+                        </div>
+                        
+                        <div class="flex items-center space-x-8 mt-4 sm:mt-0">
+                            
+                            <!-- Quantity Control -->
+                            <div class="flex flex-col items-center">
+                                <label class="text-xs font-medium text-gray-500 mb-1">Quantity</label>
+                                <div class="quantity-control">
+                                    <button onclick="updateQuantity('${product.id}', -1)" class="text-red-600 font-bold text-lg rounded-l-lg">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="text" value="${cartItem.quantity}" class="text-center font-semibold" readonly>
+                                    <button onclick="updateQuantity('${product.id}', 1)" class="text-red-600 font-bold text-lg rounded-r-lg">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Line Item Total -->
+                            <div class="text-right">
+                                <p class="text-xs font-medium text-gray-500">Item Total</p>
+                                <span class="text-2xl font-extrabold text-red-600">${formatPrice(itemTotal)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = cartHtml;
+
+            // Update Order Summary
+            document.getElementById('cart-subtotal').textContent = formatPrice(subtotal);
+            document.getElementById('cart-total').textContent = formatPrice(subtotal); // Total = Subtotal for this demo (Shipping TBD)
+        }
+        
+        // --- Checkout Logic (NEW) ---
+        
+        /** Renders the Checkout Page content, including Order Summary. */
+        function renderCheckoutPage() {
+            const itemsListContainer = document.getElementById('checkout-items-list');
+            
+            let subtotal = 0;
+            let itemsHtml = '';
+
+            shoppingCart.forEach(cartItem => {
+                const product = getProductById(cartItem.id);
+                if (!product) return;
+
+                const itemTotal = product.unitPrice * cartItem.quantity;
+                subtotal += itemTotal;
+                
+                itemsHtml += `
+                    <div class="flex justify-between items-center text-gray-700">
+                        <span class="text-sm font-medium w-3/5 truncate">${product.title}</span>
+                        <span class="text-sm text-center w-1/5">x${cartItem.quantity}</span>
+                        <span class="text-sm font-semibold text-right w-1/5">${formatPrice(itemTotal)}</span>
+                    </div>
+                `;
+            });
+            
+            itemsListContainer.innerHTML = itemsHtml;
+            
+            // Calculate totals
+            const shipping = SHIPPING_COST;
+            const total = subtotal + shipping;
+            
+            // Update Order Summary
+            document.getElementById('checkout-subtotal').textContent = formatPrice(subtotal);
+            document.getElementById('checkout-shipping').textContent = formatPrice(shipping);
+            document.getElementById('checkout-total').textContent = formatPrice(total);
+            
+            // Generate and set Order ID
+            document.getElementById('checkout-order-id').textContent = generateOrderId();
+            
+            // Show the main content and ensure confirmation is hidden
+            document.getElementById('checkout-content').classList.remove('hidden');
+            document.getElementById('confirmation-screen').classList.add('hidden');
+        }
+
+        /** Handles Order Confirmation Submission. */
+        function handleConfirmOrder(event) {
+            event.preventDefault();
+            
+            // Simple validation check
+            const address = document.getElementById('delivery-address').value;
+            if (!address.trim()) {
+                showMessage("Please enter a delivery address.", false);
+                return;
+            }
+            
+            // Get the final Order ID
+            const orderId = document.getElementById('checkout-order-id').textContent;
+
+            // Hide form content and show the confirmation screen
+            document.getElementById('checkout-content').classList.add('hidden');
+            
+            // Set the confirmed order ID and show the screen
+            document.getElementById('confirmed-order-id').textContent = orderId;
+            document.getElementById('confirmation-screen').classList.remove('hidden');
+            
+            // Scroll to the top of the page to ensure the confirmation is visible
+            window.scrollTo(0, 0);
+            
+            showMessage(`Order ${orderId} confirmed!`, true);
+            
+            // NOTE: In a real app, shoppingCart would be cleared only after database persistence.
+            // For this demo, it's cleared when clicking "Continue Shopping" on the confirmation screen.
+        }
+
+        // --- Product Grid & Details Logic (Unchanged from previous step) ---
+        
+        /** Simulates navigating to a product details page */
+        function viewProductDetails(productId) {
+            renderPage('details', productId);
+        }
+
+        /** Renders the content of the Product Details page. */
+        function renderProductDetails(productId) {
+            const product = localProducts.find(p => p.id === productId);
+            const container = document.getElementById('product-details-content');
+
+            if (!product || !container) {
+                container.innerHTML = `<p class="text-xl text-red-600">Product not found. Please go back.</p>`;
+                showMessage(`Error: Product ID ${productId} not found.`, false);
+                return;
+            }
+
+            const htmlContent = `
+                <div class="lg:flex lg:space-x-12">
+                    <!-- LEFT COLUMN: Image, Title, Description (lg:w-2/3) -->
+                    <div class="lg:w-2/3">
+                        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6">${product.title}</h1>
+                        
+                        <!-- Product Image -->
+                        <img 
+                            src="${product.img.replace('400x250', '800x450').replace('?text=Used+4x4', `?text=${product.title}`).replace('?text=Generator', `?text=${product.title}`).replace('?text=Bilum', `?text=${product.title}`).replace('?text=T-Shirt', `?text=${product.title}`)}" 
+                            alt="${product.title}" 
+                            class="w-full h-[350px] sm:h-[450px] object-cover rounded-xl shadow-lg mb-8 border-4 gold-border"
+                            onerror="this.onerror=null;this.src='https://placehold.co/800x450/ccc/333?text=${product.title}';"
+                        >
+
+                        <!-- Description Section -->
+                        <div class="bg-white p-6 rounded-xl shadow-inner border border-gray-100">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-3 border-b pb-2 border-gray-200">Product Description</h3>
+                            <p class="text-lg text-gray-600 leading-relaxed">${product.description}</p>
+                            
+                            <div class="mt-6 pt-4 border-t border-gray-200 text-sm text-gray-500">
+                                <span class="font-semibold text-gray-700">Category:</span> ${product.category}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Price, CTA, Info (lg:w-1/3) -->
+                    <div class="lg:w-1/3 mt-10 lg:mt-0 sticky top-24 self-start">
+                        <div class="bg-white p-6 rounded-xl shadow-2xl border-t-8 border-red-600">
+                            <!-- Price -->
+                            <p class="text-lg font-semibold text-gray-500">Asking Price</p>
+                            <span class="text-5xl font-extrabold text-red-600 mb-6 block">${product.price}</span>
+                            
+                            <!-- Add to Cart Button -->
+                            <button onclick="handleAddToCart('${product.id}', '${product.title}')" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-4 rounded-xl text-lg transition duration-300 transform hover:scale-[1.02] shadow-red-500/50 shadow-lg">
+                                <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                            </button>
+
+                            <!-- Additional Info -->
+                            <div class="mt-8 space-y-4 pt-4 border-t border-gray-100">
+                                <div class="flex items-start text-gray-700">
+                                    <i class="fas fa-map-marker-alt mr-3 text-red-500 mt-1"></i>
+                                    <div>
+                                        <p class="font-semibold">Location</p>
+                                        <p class="text-sm">Varies by Seller (e.g., POM, Lae, Kokopo)</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start text-gray-700">
+                                    <i class="fas fa-truck mr-3 text-red-500 mt-1"></i>
+                                    <div>
+                                        <p class="font-semibold">Delivery</p>
+                                        <p class="text-sm">Nationwide PNG Shipping & International Options</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start text-gray-700">
+                                    <i class="fas fa-shield-alt mr-3 text-red-500 mt-1"></i>
+                                    <div>
+                                        <p class="font-semibold">Guarantee</p>
+                                        <p class="text-sm">MarketPlace Buyer Protection applies to all sales</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = htmlContent;
+            
+            // Scroll to the top to ensure the new content is visible
+            window.scrollTo(0, 0); 
+        }
+
+        /** Renders the product cards grouped by category */
+        function renderProductGrid() {
+            const container = document.getElementById('product-cards-container');
+            if (!container) return;
+
+            // Group products by category
+            const groupedProducts = localProducts.reduce((acc, product) => {
+                acc[product.category] = acc[product.category] || [];
+                acc[product.category].push(product);
+                return acc;
+            }, {});
+
+            let htmlContent = '';
+
+            // Render each category block
+            for (const category in groupedProducts) {
+                const products = groupedProducts[category];
+                
+                htmlContent += `
+                    <div class="mt-12 mb-6">
+                        <h3 class="text-3xl font-bold text-gray-800 border-b-4 border-red-600 inline-block pb-1">
+                            ${category}
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-12">
+                `;
+                
+                products.forEach(product => {
+                    htmlContent += `
+                        <!-- Product Card: ${product.id} -->
+                        <div class="bg-gray-100 rounded-xl shadow-lg overflow-hidden transition transform hover:scale-[1.03] duration-300 border border-gray-200">
+                            <!-- Image -->
+                            <img 
+                                src="${product.img}" 
+                                alt="${product.title}" 
+                                class="w-full card-image"
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x250/ccc/333?text=Product';"
+                            >
+                            
+                            <!-- Body -->
+                            <div class="p-4">
+                                <h4 class="text-xl font-extrabold text-gray-900 mb-2">${product.title}</h4>
+                            </div>
+
+                            <!-- Footer (Price & Button) -->
+                            <div class="flex justify-between items-center p-4 pt-0">
+                                <span class="text-2xl font-bold text-red-600">${product.price}</span>
+                                <button onclick="viewProductDetails('${product.id}')" class="bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg text-sm transition duration-300 shadow-md">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                htmlContent += `</div>`; // Close grid container
+            }
+            
+            container.innerHTML = htmlContent;
+        }
+
+        // --- Utility Functions (Modals, Auth, Slideshow) ---
+
+        /** Shows a custom, non-blocking message box */
+        function showMessage(message, isSuccess = true) {
+            const msgBox = document.getElementById('message-box');
+            const msgText = document.getElementById('message-text');
+            
+            msgText.textContent = message;
+            
+            // Style based on success/error
+            msgBox.classList.remove('border-red-600', 'border-green-600');
+            msgBox.classList.add(isSuccess ? 'border-green-600' : 'border-red-600');
+
+            // Show animation
+            msgBox.classList.remove('opacity-0', 'translate-x-full');
+            msgBox.classList.add('opacity-100', 'translate-x-0');
+
+            // Hide after 3 seconds
+            setTimeout(() => {
+                msgBox.classList.remove('opacity-100', 'translate-x-0');
+                msgBox.classList.add('opacity-0', 'translate-x-full');
+            }, 3000);
+        }
+
+        /** Opens a modal by its ID */
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                // Display the modal and apply flex properties
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        /** Closes a modal by its ID */
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                // Hide the modal and remove flex properties
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        /** Toggles password visibility */
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(inputId + '-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+        
+        /** Updates the header buttons based on the global isAuthenticated state */
+        function updateHeaderUI() {
+            const loginBtn = document.getElementById('login-btn');
+            const registerBtn = document.getElementById('register-btn');
+            const profileBtn = document.getElementById('profile-btn');
+            const cartBtn = document.getElementById('cart-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            if (isAuthenticated) {
+                // Logged In State
+                loginBtn.classList.add('hidden');
+                registerBtn.classList.add('hidden');
+                profileBtn.classList.remove('hidden');
+                cartBtn.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                // Default State
+                loginBtn.classList.remove('hidden');
+                registerBtn.classList.remove('hidden');
+                profileBtn.classList.add('hidden');
+                // Cart remains visible but should be empty if user logs out
+                // cartBtn.classList.add('hidden'); 
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        /** Handles registration submission */
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (name && email && password.length >= 6) {
+                // Simulate successful registration
+                isAuthenticated = true;
+                
+                closeModal('register-modal');
+                updateHeaderUI();
+                
+                // Show success message
+                showMessage(`Welcome, ${name}! Registration successful. You are now logged in.`, true);
+
+                // Clear fields
+                document.getElementById('register-form').reset();
+            } else {
+                showMessage("Registration failed. Please fill all fields and ensure the password is at least 6 characters.", false);
+            }
+        }
+
+        /** Handles login submission */
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('log-email').value;
+            const password = document.getElementById('log-password').value;
+
+            // Simulate successful login check (any non-empty fields count as success for this demo)
+            if (email && password) {
+                isAuthenticated = true;
+                
+                closeModal('login-modal');
+                updateHeaderUI();
+                
+                // Show success message
+                showMessage(`Login successful! Welcome back to PNG MarketPlace.`, true);
+
+                // Clear fields
+                document.getElementById('login-form').reset();
+            } else {
+                showMessage("Login failed. Please enter your email and password.", false);
+            }
+        }
+
+        /** Handles logout action */
+        function handleLogout() {
+            isAuthenticated = false;
+            updateHeaderUI();
+            showMessage("You have been successfully logged out. Come back soon!", true);
+        }
+
+        // --- Slideshow Logic ---
+        let currentSlide = 0;
+        const totalSlides = 3;
+        // 3000ms = 1000ms transition time (set in CSS) + 2000ms display time
+        const slideIntervalTime = 3000; 
+
+        /** Updates the visual position of the slides and dots */
+        function updateSlideshow() {
+            const container = document.getElementById('slides-container');
+            if (!container) return; 
+
+            const dots = document.querySelectorAll('#slideshow-dots button');
+            
+            // Move the container using translateX
+            container.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+            // Update dots (active dot should be full opacity)
+            dots.forEach((dot, index) => {
+                dot.classList.remove('opacity-100');
+                dot.classList.add('opacity-50');
+                if (index === currentSlide) {
+                    dot.classList.remove('opacity-50');
+                    dot.classList.add('opacity-100');
+                }
+            });
+        }
+
+        /** Moves to a specific slide (used by dot clicks) */
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlideshow();
+        }
+
+        /** Moves to the next slide, looping back to the start */
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlideshow();
+        }
+
+        /** Initialize the slideshow */
+        function initializeSlideshow() {
+            // Start the automatic cycle
+            setInterval(nextSlide, slideIntervalTime);
+            
+            // Set initial state
+            updateSlideshow();
+        }
+    </script>
+</body>
+</html>
+    
